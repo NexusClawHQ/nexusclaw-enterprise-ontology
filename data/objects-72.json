@@ -1,0 +1,1530 @@
+{
+  "specVersion": "1.0.0",
+  "ontologyName": "NexusClaw Accessible Enterprise Ontology - 72 Business Objects (System of Action Nouns)",
+  "totalObjects": 72,
+  "domains": [
+    { "key": "customer_lead", "label": "Customer & Lead Capture", "objectRange": "OBJ-01..OBJ-08" },
+    { "key": "design_solution", "label": "Design, Engineering & Solution Architecture", "objectRange": "OBJ-09..OBJ-16" },
+    { "key": "commercial_order", "label": "Commercial Quoting & Order Lifecycle", "objectRange": "OBJ-17..OBJ-24" },
+    { "key": "fulfillment_supply", "label": "Fulfillment, Factory & Supply Chain", "objectRange": "OBJ-25..OBJ-32" },
+    { "key": "field_aftersales", "label": "Field Service & After-Sales Resolution", "objectRange": "OBJ-33..OBJ-40" },
+    { "key": "finance_dealdesk", "label": "Finance, Credit & Deal-Desk Operations", "objectRange": "OBJ-41..OBJ-48" },
+    { "key": "regional_bi_action", "label": "Regional BI & Actionable Commercial Intelligence", "objectRange": "OBJ-49..OBJ-56" },
+    { "key": "org_rules_governance", "label": "Organizational Rules, HOTL & Governance Spine", "objectRange": "OBJ-57..OBJ-64" },
+    { "key": "partner_channel_ops", "label": "Partner, Dealer & Cross-Border Channel Operations", "objectRange": "OBJ-65..OBJ-72" }
+  ],
+  "objects": [
+    {
+      "id": "OBJ-01",
+      "name": "StoreLead",
+      "domain": "customer_lead",
+      "description": "Structured walk-in or showroom customer opportunity capturing contact intent, budget band, room scope, and assigned territory directly at intake.",
+      "lifecycleStates": ["captured", "qualified", "floorplan_linked", "proposal_active", "converted", "archived"],
+      "ownerRoles": ["DW-01"],
+      "linkedObjects": ["OBJ-02", "OBJ-08", "OBJ-09", "OBJ-50"],
+      "externalSoRConnectors": ["CRM", "IM", "POS"],
+      "eliminatedHumanGlue": "Eliminates showroom reps pasting scattered chat screenshots and handwritten notes into CRM hours after the customer leaves.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-01",
+        "summary": "Auto-qualify and assign territory showroom leads within standard regional SLA when contact identity and budget tier are complete.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.75, "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "vip_executive_walkin", "condition": "Account flagged as flagship VIP or multi-property estate requiring senior relationship handling", "escalationRole": "showroom_store_manager", "irreducibleHumanJudgment": true },
+        { "code": "duplicate_territory_conflict", "condition": "Lead overlaps an active account owned by another showroom or dealer", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-02",
+      "name": "FloorplanRequirement",
+      "domain": "customer_lead",
+      "description": "Versioned spatial geometry, room dimensions, utility constraints, and lifestyle requirements captured for modular or custom design matching.",
+      "lifecycleStates": ["uploaded", "dimensions_parsed", "constraints_verified", "matched", "locked_for_cad"],
+      "ownerRoles": ["DW-01", "DW-02"],
+      "linkedObjects": ["OBJ-01", "OBJ-09", "OBJ-10", "OBJ-31"],
+      "externalSoRConnectors": ["CAD/VR", "IM", "CRM"],
+      "eliminatedHumanGlue": "Eliminates multi-day back-and-forth chat threads between store guides and designers clarifying missing wall measurements.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-02",
+        "summary": "Auto-parse standard residential floorplans and trigger instant first-match retrieval when dimension confidence meets threshold.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.80 }
+      },
+      "exceptionTriggers": [
+        { "code": "structural_load_bearing_change", "condition": "Customer requests removal or modification of load-bearing walls or plumbing risers", "escalationRole": "lead_spatial_architect", "irreducibleHumanJudgment": true },
+        { "code": "unreadable_geometry_scan", "condition": "Uploaded blueprint or photo lacks minimum scale markers after automated recovery", "escalationRole": "showroom_store_manager", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-03",
+      "name": "OmnichannelInquiry",
+      "domain": "customer_lead",
+      "description": "Unified inbound prospect or buyer inquiry normalized across web chat, social storefronts, marketplaces, and messaging channels.",
+      "lifecycleStates": ["ingested", "intent_classified", "routed", "responded", "converted_or_closed"],
+      "ownerRoles": ["DW-01", "DW-22"],
+      "linkedObjects": ["OBJ-01", "OBJ-07", "OBJ-08", "OBJ-68"],
+      "externalSoRConnectors": ["IM", "CRM", "EcommercePlatform"],
+      "eliminatedHumanGlue": "Eliminates customer service reps manually copying multilingual questions between storefront inboxes and regional sales chats.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-03",
+        "summary": "Classify, translate, and answer standard product, sizing, and delivery inquiries autonomously across active storefronts.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.78 }
+      },
+      "exceptionTriggers": [
+        { "code": "high_emotion_escalation", "condition": "Customer expresses severe dissatisfaction, legal threat, or public brand complaint", "escalationRole": "customer_service_director", "irreducibleHumanJudgment": true },
+        { "code": "regulated_claim_question", "condition": "Inquiry requests off-catalog clinical, safety, or warranty commitment beyond published spec", "escalationRole": "director_global_ecommerce", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-04",
+      "name": "AccountProfile",
+      "domain": "customer_lead",
+      "description": "Living B2B or key-account master entity consolidating org hierarchy, contract history, service health, and stakeholder context across systems.",
+      "lifecycleStates": ["prospect", "active_evaluation", "contracted", "expanding", "renewal_watch"],
+      "ownerRoles": ["DW-05", "DW-24"],
+      "linkedObjects": ["OBJ-06", "OBJ-08", "OBJ-17", "OBJ-41", "OBJ-54"],
+      "externalSoRConnectors": ["CRM", "ERP", "CloudDW"],
+      "eliminatedHumanGlue": "Eliminates account executives manually piecing together ERP billing, CRM notes, and support tickets before every client call.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-04",
+        "summary": "Continuously enrich account profile fields from verified ERP, CRM, and field-service object updates within territory scope.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "strategic_parent_merge", "condition": "Corporate M&A or parent-subsidiary restructuring alters enterprise credit or contract scope", "escalationRole": "territory_sales_vp", "irreducibleHumanJudgment": true },
+        { "code": "executive_sponsor_departure", "condition": "Primary executive buyer departs the client organization during active renewal or bid", "escalationRole": "vp_customer_success", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-05",
+      "name": "RegionalDistributor",
+      "domain": "customer_lead",
+      "description": "Structured regional distributor entity linking territory rights, inventory sell-through velocity, credit standing, and compliance status.",
+      "lifecycleStates": ["applicant", "onboarded", "active_tier", "remediation", "suspended"],
+      "ownerRoles": ["DW-04", "DW-21"],
+      "linkedObjects": ["OBJ-21", "OBJ-51", "OBJ-65", "OBJ-70", "OBJ-72"],
+      "externalSoRConnectors": ["CRM", "ERP", "CloudDW", "DMS"],
+      "eliminatedHumanGlue": "Eliminates regional managers emailing spreadsheets to HQ to check distributor sell-in versus sell-out balance.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-05",
+        "summary": "Refresh distributor scorecards, stock health ratios, and tier eligibility automatically inside the manager's authorized region.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "territory_poaching_alert", "condition": "Cross-territory shipment or unauthorized price undercutting detected in channel telemetry", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true },
+        { "code": "distributor_termination_review", "condition": "Consecutive quarterly compliance or payment failures breach franchise agreement floor", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-06",
+      "name": "TenderOpportunity",
+      "domain": "customer_lead",
+      "description": "Formal institutional or hospital bidding opportunity tracking qualification milestones, technical specs, commercial pricing, and submission deadlines.",
+      "lifecycleStates": ["identified", "go_no_go_cleared", "package_assembled", "submitted", "awarded_or_closed"],
+      "ownerRoles": ["DW-05", "DW-20"],
+      "linkedObjects": ["OBJ-04", "OBJ-13", "OBJ-14", "OBJ-18", "OBJ-53"],
+      "externalSoRConnectors": ["CRM", "DMS", "IM"],
+      "eliminatedHumanGlue": "Eliminates chaotic tender war-room chat groups where sales, clinical pre-sales, and finance track outdated bid matrices.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-06",
+        "summary": "Auto-assemble qualification checklists and standard commercial bid templates when opportunity size and terms stay inside standard policy.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 250000, "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "high_value_strategic_bid", "condition": "Total tender contract value exceeds delegated green-lane cap or requires custom financing", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true },
+        { "code": "non_standard_bid_penalty", "condition": "Tender document includes liquidated damages or performance bond outside standard terms", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-07",
+      "name": "CampaignAttribution",
+      "domain": "customer_lead",
+      "description": "Closed-loop attribution object connecting marketing campaign spend, omnichannel inquiries, showroom visits, and verified invoiced revenue.",
+      "lifecycleStates": ["launched", "tracking_live", "midflight_rebalanced", "closed", "roi_reconciled"],
+      "ownerRoles": ["DW-04", "DW-22"],
+      "linkedObjects": ["OBJ-03", "OBJ-49", "OBJ-50", "OBJ-67"],
+      "externalSoRConnectors": ["CloudDW", "CRM", "AdPlatforms"],
+      "eliminatedHumanGlue": "Eliminates marketing analysts exporting five CSVs every Monday to reconcile ad clicks against regional showroom orders.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-07",
+        "summary": "Recalculate channel attribution and shift minor campaign budget allocations within pre-approved guardrail bands.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 15000 }
+      },
+      "exceptionTriggers": [
+        { "code": "budget_reallocation_cap", "condition": "Recommended channel spend shift exceeds 15 percent of quarterly campaign budget", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": true },
+        { "code": "attribution_data_anomaly", "condition": "Sudden conversion drop suggests broken tracking tag or storefront outage", "escalationRole": "director_global_ecommerce", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-08",
+      "name": "CustomerPreferenceGraph",
+      "domain": "customer_lead",
+      "description": "Persistent structured memory of customer aesthetic tastes, decision constraints, communication cadence, and past objections surviving staff turnover.",
+      "lifecycleStates": ["initialized", "active_learning", "verified_by_order", "transferred_on_handover", "archived"],
+      "ownerRoles": ["DW-01", "DW-24"],
+      "linkedObjects": ["OBJ-01", "OBJ-04", "OBJ-10", "OBJ-62"],
+      "externalSoRConnectors": ["CRM", "IM", "CAD/VR"],
+      "eliminatedHumanGlue": "Eliminates institutional memory loss when a showroom rep or account manager leaves and their personal chat history disappears.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-08",
+        "summary": "Extract non-sensitive structured style, product, and scheduling preferences from verified interaction summaries automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.72 }
+      },
+      "exceptionTriggers": [
+        { "code": "privacy_erasure_request", "condition": "Customer submits formal data-subject deletion or opt-out instruction", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": false },
+        { "code": "conflicting_stakeholder_preference", "condition": "Procurement and executive buyer state mutually exclusive technical or commercial requirements", "escalationRole": "territory_sales_vp", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-09",
+      "name": "FloorplanFirstMatch",
+      "domain": "design_solution",
+      "description": "Rapid first-pass modular layout and cabinetry/fixture match generated directly from FloorplanRequirement and historical reference library.",
+      "lifecycleStates": ["queued", "matched", "customer_previewed", "refined", "promoted_to_vr"],
+      "ownerRoles": ["DW-02"],
+      "linkedObjects": ["OBJ-01", "OBJ-02", "OBJ-10", "OBJ-12"],
+      "externalSoRConnectors": ["CAD/VR", "CRM", "IM"],
+      "eliminatedHumanGlue": "Eliminates store reps waiting 48 hours for junior designers to sketch basic initial layouts before quoting ballpark budgets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-09",
+        "summary": "Generate and deliver validated standard-module first-match previews in minutes when dimensional fit score exceeds floor.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.82 }
+      },
+      "exceptionTriggers": [
+        { "code": "low_fit_geometry_score", "condition": "Irregular room angles or ceiling heights yield fit confidence below green-lane floor", "escalationRole": "lead_spatial_architect", "irreducibleHumanJudgment": false },
+        { "code": "custom_millwork_request", "condition": "Customer requests bespoke architectural joinery outside standard factory catalog", "escalationRole": "chief_design_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-10",
+      "name": "VrDesignProposal",
+      "domain": "design_solution",
+      "description": "Version-controlled interactive 3D/VR proposal linking visual renders, material finishes, customer revision comments, and pricing deltas.",
+      "lifecycleStates": ["drafted", "rendered", "customer_review", "revision_locked", "approved_for_bom"],
+      "ownerRoles": ["DW-03"],
+      "linkedObjects": ["OBJ-02", "OBJ-08", "OBJ-09", "OBJ-11", "OBJ-12"],
+      "externalSoRConnectors": ["CAD/VR", "CRM", "IM"],
+      "eliminatedHumanGlue": "Eliminates version confusion across emailed PDFs and chat-group render screenshots during multi-round design iterations.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-10",
+        "summary": "Synchronize standard catalog finish swaps and render revisions directly onto the proposal object without manual re-keying.",
+        "reversibleWrite": true,
+        "thresholds": { "maxLeadTimeDeltaDays": 5 }
+      },
+      "exceptionTriggers": [
+        { "code": "non_catalog_material_sourcing", "condition": "Selected veneer, stone, or hardware requires custom vendor procurement", "escalationRole": "chief_design_director", "irreducibleHumanJudgment": true },
+        { "code": "excessive_revision_loop", "condition": "Design exceeds four revision cycles without deposit commitment", "escalationRole": "showroom_store_manager", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-11",
+      "name": "CadBomSpec",
+      "domain": "design_solution",
+      "description": "Production-grade Bill of Materials and CAD specification bridging approved designs directly into factory ERP and MES execution.",
+      "lifecycleStates": ["generated", "engineering_checked", "costed", "released_to_factory", "superseded_by_ecn"],
+      "ownerRoles": ["DW-03", "DW-08"],
+      "linkedObjects": ["OBJ-10", "OBJ-12", "OBJ-15", "OBJ-25", "OBJ-26"],
+      "externalSoRConnectors": ["CAD/VR", "PLM", "ERP", "MES"],
+      "eliminatedHumanGlue": "Eliminates designers and manufacturing engineers manually re-typing part numbers from CAD drawings into ERP BOM tables.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-11",
+        "summary": "Auto-compile and validate standard catalog CAD BOMs when manufacturability rules and tolerance checks pass.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.90 }
+      },
+      "exceptionTriggers": [
+        { "code": "manufacturability_rule_failure", "condition": "Panel span, hinge load, or CNC tolerance violates factory engineering rulebook", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true },
+        { "code": "discontinued_component_in_bom", "condition": "BOM references an end-of-life SKU without pre-approved engineering substitute", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-12",
+      "name": "SolutionQuoteBundle",
+      "domain": "design_solution",
+      "description": "Structured commercial quote combining verified BOM cost, service installation tiers, freight estimates, and policy margin guardrails.",
+      "lifecycleStates": ["priced", "margin_verified", "sent_to_customer", "accepted", "expired"],
+      "ownerRoles": ["DW-03", "DW-09"],
+      "linkedObjects": ["OBJ-09", "OBJ-10", "OBJ-11", "OBJ-17", "OBJ-18"],
+      "externalSoRConnectors": ["ERP", "CRM", "CPQ"],
+      "eliminatedHumanGlue": "Eliminates manual Excel quote sheets where stale unit prices silently erode gross margin before deal close.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-12",
+        "summary": "Generate and release quotes automatically when net discount remains within standard list-price corridor and margin clears policy floor.",
+        "reversibleWrite": true,
+        "thresholds": { "maxDiscountPct": 12, "maxAmountUsd": 150000 }
+      },
+      "exceptionTriggers": [
+        { "code": "discount_above_floor", "condition": "Requested quote discount exceeds 12 percent policy corridor or drops gross margin below threshold", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true },
+        { "code": "custom_payment_milestone", "condition": "Customer demands non-standard deferred acceptance or retention payment schedule", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-13",
+      "name": "ClinicalDemoPlan",
+      "domain": "design_solution",
+      "description": "Regulated pre-sales evaluation plan specifying clinical trial units, hospital site readiness, application specialist scheduling, and compliance checklists.",
+      "lifecycleStates": ["requested", "compliance_checked", "demo_scheduled", "completed", "converted_to_order"],
+      "ownerRoles": ["DW-20"],
+      "linkedObjects": ["OBJ-06", "OBJ-14", "OBJ-16", "OBJ-29", "OBJ-69"],
+      "externalSoRConnectors": ["CRM", "ERP", "QMS"],
+      "eliminatedHumanGlue": "Eliminates email chains between regional medical reps, clinical specialists, and demo-pool warehouses booking evaluation hardware.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-13",
+        "summary": "Reserve standard approved demo kits and generate hospital evaluation schedules when regulatory certificates are current.",
+        "reversibleWrite": true,
+        "thresholds": { "maxLeadTimeDeltaDays": 7 }
+      },
+      "exceptionTriggers": [
+        { "code": "novel_regulatory_liability", "condition": "Hospital evaluation agreement requires non-standard clinical study or off-label attestation", "escalationRole": "medical_affairs_director", "irreducibleHumanJudgment": true },
+        { "code": "demo_fleet_allocation_conflict", "condition": "Requested demo unit conflicts with a Tier-1 strategic tender evaluation", "escalationRole": "territory_sales_vp", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-14",
+      "name": "TechnicalRfpPackage",
+      "domain": "design_solution",
+      "description": "Structured enterprise RFP response package assembling verified architecture specs, compliance matrices, and delivery commitments without copy-paste drift.",
+      "lifecycleStates": ["parsed", "evidence_mapped", "draft_compiled", "review_cleared", "submitted"],
+      "ownerRoles": ["DW-20", "DW-05"],
+      "linkedObjects": ["OBJ-06", "OBJ-13", "OBJ-16", "OBJ-19", "OBJ-69"],
+      "externalSoRConnectors": ["CRM", "PLM", "DMS"],
+      "eliminatedHumanGlue": "Eliminates Copilot-generated verbose RFP drafts flooding legal and engineering reviewers with unverified product claims.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-14",
+        "summary": "Auto-populate verified technical specification responses directly from authoritative PLM and certificate objects.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.85 }
+      },
+      "exceptionTriggers": [
+        { "code": "roadmap_commitment_requested", "condition": "RFP mandates legally binding delivery dates for unreleased product capabilities", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true },
+        { "code": "custom_security_indemnity", "condition": "RFP questionnaire demands unlimited liability or custom audit rights", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-15",
+      "name": "EngineeringChangeNotice",
+      "domain": "design_solution",
+      "description": "Canonical engineering revision object tracking part substitutions, tolerance updates, affected open work orders, and cost impacts across departments.",
+      "lifecycleStates": ["initiated", "impact_traced", "propagated", "factory_cutover", "closed"],
+      "ownerRoles": ["DW-08"],
+      "linkedObjects": ["OBJ-11", "OBJ-16", "OBJ-25", "OBJ-26", "OBJ-44"],
+      "externalSoRConnectors": ["PLM", "ERP", "MES", "IM"],
+      "eliminatedHumanGlue": "Eliminates 10-day cross-department ECN sign-off binders and manual factory bulletin emails that miss open customer orders.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-15",
+        "summary": "Auto-propagate minor form-fit-function equivalent ECNs impacting at most 10 open work orders with margin delta under 2 percent.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAutoAffectedOrders": 10, "maxMarginDropPct": 2.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "high_blast_radius_ecn", "condition": "ECN impacts more than 10 active factory work orders or alters customer-visible specification", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true },
+        { "code": "regulatory_recertification_required", "condition": "Engineering modification invalidates existing safety, medical, or export certification", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-16",
+      "name": "SampleValidationRecord",
+      "domain": "design_solution",
+      "description": "Structured engineering or clinical sample test record verifying dimensional accuracy, lab test metrics, and buyer sign-off before mass production.",
+      "lifecycleStates": ["dispatched", "testing_in_progress", "results_logged", "validated", "rejected"],
+      "ownerRoles": ["DW-20", "DW-08"],
+      "linkedObjects": ["OBJ-13", "OBJ-14", "OBJ-15", "OBJ-25"],
+      "externalSoRConnectors": ["PLM", "QMS", "ERP"],
+      "eliminatedHumanGlue": "Eliminates lost lab reports and unrecorded verbal customer sample approvals delaying factory production release.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-16",
+        "summary": "Advance sample validation and unlock production handoff automatically when all quantitative lab tolerances pass.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.92 }
+      },
+      "exceptionTriggers": [
+        { "code": "tolerance_deviation_waiver", "condition": "Sample falls marginally outside spec and customer proposes a formal engineering deviation", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true },
+        { "code": "repeat_sample_failure", "condition": "Second consecutive validation batch fails quality acceptance criteria", "escalationRole": "plant_operations_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-17",
+      "name": "StandardSalesOrder",
+      "domain": "commercial_order",
+      "description": "Policy-compliant commercial order carrying locked BOM references, credit clearance, delivery promise window, and ERP fulfillment linkage.",
+      "lifecycleStates": ["created", "credit_cleared", "released_to_fulfillment", "delivered", "invoiced"],
+      "ownerRoles": ["DW-09"],
+      "linkedObjects": ["OBJ-04", "OBJ-12", "OBJ-25", "OBJ-41", "OBJ-42"],
+      "externalSoRConnectors": ["ERP", "CRM", "OMS"],
+      "eliminatedHumanGlue": "Eliminates serial four-level OA approval stamps on standard orders that already satisfy price-list and credit policy.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-17",
+        "summary": "Release standard orders to factory and warehouse automatically when discount, credit limit, and BOM checks clear policy.",
+        "reversibleWrite": true,
+        "thresholds": { "maxDiscountPct": 12, "maxAmountUsd": 200000 }
+      },
+      "exceptionTriggers": [
+        { "code": "credit_limit_exceeded", "condition": "Order value pushes customer exposure above approved credit limit", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": true },
+        { "code": "order_value_above_cap", "condition": "Single order exceeds automated release cap and requires executive commercial visibility", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-18",
+      "name": "NonStandardDiscountRequest",
+      "domain": "commercial_order",
+      "description": "Structured commercial exception object documenting competitive justification, margin impact, and customer lifetime value for above-corridor pricing.",
+      "lifecycleStates": ["submitted", "margin_modeled", "pending_exception_review", "approved_or_countered", "closed"],
+      "ownerRoles": ["DW-09"],
+      "linkedObjects": ["OBJ-06", "OBJ-12", "OBJ-20", "OBJ-44"],
+      "externalSoRConnectors": ["CRM", "ERP", "IM"],
+      "eliminatedHumanGlue": "Eliminates vague chat pleas for discounts by pre-assembling margin simulation and account history into one structured brief.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-18",
+        "summary": "Auto-clear minor promotional adjustments up to 12 percent within pre-approved seasonal campaign bands; escalate all deeper concessions.",
+        "reversibleWrite": true,
+        "thresholds": { "maxDiscountPct": 12, "maxMarginDropPct": 3.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "strategic_pricing_exception", "condition": "Requested discount breaches 12 percent policy corridor or compresses net margin below floor", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true },
+        { "code": "multi_year_price_freeze", "condition": "Customer requests fixed pricing beyond 12 months without raw-material indexation", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-19",
+      "name": "ContractRedlineVersion",
+      "domain": "commercial_order",
+      "description": "Clause-level diff object comparing counterparty legal redlines against approved corporate playbooks and fallback wording libraries.",
+      "lifecycleStates": ["received", "clauses_classified", "playbook_reconciled", "legal_cleared", "executed"],
+      "ownerRoles": ["DW-11"],
+      "linkedObjects": ["OBJ-14", "OBJ-20", "OBJ-22", "OBJ-64"],
+      "externalSoRConnectors": ["CLM", "CRM", "IM"],
+      "eliminatedHumanGlue": "Eliminates legal teams manually re-reading 40-page contracts just to confirm standard confidentiality and notice edits.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-19",
+        "summary": "Accept pre-approved fallback wording for standard administrative clauses automatically and track clean diff lineage.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.90 }
+      },
+      "exceptionTriggers": [
+        { "code": "novel_legal_clause_negotiation", "condition": "Redline modifies liability caps, IP ownership, governing law, or indemnity structure", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true },
+        { "code": "cross_border_data_transfer_clause", "condition": "Counterparty inserts bespoke cross-border data residency or audit obligations", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-20",
+      "name": "DealDeskApprovalTicket",
+      "domain": "commercial_order",
+      "description": "Unified cross-functional commercial governance dossier consolidating pricing, credit, legal, and delivery exception checks into one single view.",
+      "lifecycleStates": ["opened", "auto_checks_complete", "escalated_exception", "decided", "archived"],
+      "ownerRoles": ["DW-09", "DW-11"],
+      "linkedObjects": ["OBJ-17", "OBJ-18", "OBJ-19", "OBJ-41", "OBJ-63"],
+      "externalSoRConnectors": ["CRM", "ERP", "CLM", "IM"],
+      "eliminatedHumanGlue": "Eliminates sequential four-department OA ticket chains where finance waits on legal while sales chases both in group chat.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-20",
+        "summary": "Auto-close Deal Desk tickets in parallel when automated margin, credit, and clause checks all stay within policy thresholds.",
+        "reversibleWrite": true,
+        "thresholds": { "maxDiscountPct": 12, "maxAmountUsd": 200000 }
+      },
+      "exceptionTriggers": [
+        { "code": "dual_control_exception", "condition": "Deal combines both non-standard pricing and non-standard legal liability terms", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true },
+        { "code": "quarter_end_revenue_recognition", "condition": "Custom acceptance language could alter IFRS/ASC revenue recognition timing", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-21",
+      "name": "ChannelRebateAgreement",
+      "domain": "commercial_order",
+      "description": "Structured partner volume-rebate contract linking tiered sell-through targets directly to verified ERP invoices and quarterly settlement accruals.",
+      "lifecycleStates": ["drafted", "active", "accruing", "reconciled", "settled"],
+      "ownerRoles": ["DW-18"],
+      "linkedObjects": ["OBJ-05", "OBJ-42", "OBJ-47", "OBJ-72"],
+      "externalSoRConnectors": ["ERP", "DMS", "CloudDW"],
+      "eliminatedHumanGlue": "Eliminates end-of-quarter manual rebate spreadsheets and email disputes between distributors and finance.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-21",
+        "summary": "Calculate monthly rebate accruals and release standard tier payouts when ERP invoice reconciliation matches 100 percent.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 100000 }
+      },
+      "exceptionTriggers": [
+        { "code": "retroactive_rebate_override", "condition": "Regional leader requests retroactive tier credit despite missed volume target", "escalationRole": "vp_channel_finance", "irreducibleHumanJudgment": true },
+        { "code": "channel_stuffing_variance", "condition": "Spike in quarter-end sell-in accompanied by elevated return rate triggers audit flag", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-22",
+      "name": "SubscriptionRenewalOrder",
+      "domain": "commercial_order",
+      "description": "Recurring SaaS or maintenance contract renewal object tracking usage expansion, uplift terms, invoice readiness, and churn signals.",
+      "lifecycleStates": ["upcoming_90d", "usage_verified", "quote_issued", "renewed", "churned"],
+      "ownerRoles": ["DW-19"],
+      "linkedObjects": ["OBJ-04", "OBJ-19", "OBJ-42", "OBJ-54"],
+      "externalSoRConnectors": ["CRM", "BillingEngine", "ERP"],
+      "eliminatedHumanGlue": "Eliminates CS managers manually reconciling seat counts across billing portals and CRM 48 hours before renewal expiry.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-22",
+        "summary": "Auto-generate and process standard flat or contractual-uplift renewals when account health score is green.",
+        "reversibleWrite": true,
+        "thresholds": { "maxDiscountPct": 10, "maxAmountUsd": 150000 }
+      },
+      "exceptionTriggers": [
+        { "code": "enterprise_downsell_risk", "condition": "Account requests seat contraction exceeding 15 percent or signals competitive displacement", "escalationRole": "vp_customer_success", "irreducibleHumanJudgment": true },
+        { "code": "custom_multiyear_optout", "condition": "Customer inserts convenience termination clause into multi-year renewal", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-23",
+      "name": "CrossBorderCustomsOrder",
+      "domain": "commercial_order",
+      "description": "Export/import fulfillment order synchronizing HS codes, commercial invoices, origin certificates, carrier manifests, and duties across borders.",
+      "lifecycleStates": ["manifest_built", "docs_verified", "customs_filed", "cleared", "delivered"],
+      "ownerRoles": ["DW-22", "DW-13"],
+      "linkedObjects": ["OBJ-29", "OBJ-48", "OBJ-68", "OBJ-69"],
+      "externalSoRConnectors": ["ERP", "TMS", "CustomsBrokerAPI"],
+      "eliminatedHumanGlue": "Eliminates logistics coordinators manually re-typing packing lists into multiple broker portals and missing HS-code mismatches.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-23",
+        "summary": "Generate and submit standard customs packets automatically when SKU HS codes and export certificates are verified current.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 120000 }
+      },
+      "exceptionTriggers": [
+        { "code": "tariff_classification_dispute", "condition": "Destination customs flags HS code ambiguity or sudden anti-dumping duty change", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true },
+        { "code": "export_control_hold", "condition": "Destination entity or dual-use component triggers compliance screening hold", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-24",
+      "name": "FranchiseReplenishmentOrder",
+      "domain": "commercial_order",
+      "description": "Automated store or franchise restocking order driven by live POS sell-through velocity, safety stock bands, and regional warehouse availability.",
+      "lifecycleStates": ["forecasted", "policy_checked", "allocated", "shipped", "received"],
+      "ownerRoles": ["DW-21", "DW-10"],
+      "linkedObjects": ["OBJ-05", "OBJ-26", "OBJ-30", "OBJ-51"],
+      "externalSoRConnectors": ["POS", "ERP", "WMS"],
+      "eliminatedHumanGlue": "Eliminates store managers spending Sunday nights filling out manual replenishment Excel templates.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-24",
+        "summary": "Auto-approve and release replenishment orders when quantities match POS velocity bands and franchise credit is clear.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 50000, "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "abnormal_stock_hoarding", "condition": "Requested order exceeds 2.5x historical seasonal sell-through velocity", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": false },
+        { "code": "franchise_credit_block", "condition": "Franchisee has overdue invoices exceeding policy grace period", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-25",
+      "name": "FactoryWorkOrder",
+      "domain": "fulfillment_supply",
+      "description": "Shop-floor production execution object linking customer order priority, locked CAD BOM revision, machine slot allocation, and quality checkpoints.",
+      "lifecycleStates": ["planned", "material_kitted", "in_production", "qa_passed", "packed_for_dispatch"],
+      "ownerRoles": ["DW-12"],
+      "linkedObjects": ["OBJ-11", "OBJ-15", "OBJ-17", "OBJ-26", "OBJ-30"],
+      "externalSoRConnectors": ["ERP", "MES", "WMS"],
+      "eliminatedHumanGlue": "Eliminates production planners reconciling paper shop travelers against ERP order updates every shift.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-25",
+        "summary": "Release and resequence standard production slots automatically when material kitting is ready and promise shift is within 2 days.",
+        "reversibleWrite": true,
+        "thresholds": { "maxLeadTimeDeltaDays": 2 }
+      },
+      "exceptionTriggers": [
+        { "code": "strategic_order_bumping", "condition": "Schedule compression requires bumping another key-account order past contract SLA", "escalationRole": "plant_operations_director", "irreducibleHumanJudgment": true },
+        { "code": "overtime_shift_required", "condition": "Backlog surge exceeds standard shift capacity and requires paid weekend overtime", "escalationRole": "plant_operations_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-26",
+      "name": "MaterialShortageAlert",
+      "domain": "fulfillment_supply",
+      "description": "Real-time inventory or component deficit object pinpointing impacted work orders, approved alternate SKUs, and days-of-cover remaining.",
+      "lifecycleStates": ["detected", "alternates_evaluated", "mitigation_dispatched", "replenished", "resolved"],
+      "ownerRoles": ["DW-10"],
+      "linkedObjects": ["OBJ-11", "OBJ-15", "OBJ-25", "OBJ-27", "OBJ-55"],
+      "externalSoRConnectors": ["ERP", "WMS", "MES"],
+      "eliminatedHumanGlue": "Eliminates frantic morning standups discovering missing hardware only after panels reach the assembly line.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-26",
+        "summary": "Auto-reallocate safety buffer stock or trigger pre-approved alternate SKU substitution when BOM equivalence is verified.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 30000, "maxLeadTimeDeltaDays": 3 }
+      },
+      "exceptionTriggers": [
+        { "code": "line_stop_imminent", "condition": "Zero stock across all hubs threatens factory line stoppage within 48 hours", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": true },
+        { "code": "unqualified_alternate_vendor", "condition": "Only available substitute component comes from a vendor outside the approved quality list", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-27",
+      "name": "UrgentPurchaseRequisition",
+      "domain": "fulfillment_supply",
+      "description": "Fast-track procurement requisition generated directly from verified shortage or ECN demand with supplier price-contract validation.",
+      "lifecycleStates": ["generated", "budget_checked", "po_issued", "acknowledged", "received"],
+      "ownerRoles": ["DW-10"],
+      "linkedObjects": ["OBJ-26", "OBJ-28", "OBJ-45", "OBJ-46"],
+      "externalSoRConnectors": ["ERP", "SRM"],
+      "eliminatedHumanGlue": "Eliminates buyers manually filling out emergency OA purchase forms while factory production waits idle.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-27",
+        "summary": "Issue purchase orders automatically against active master supplier agreements up to delegated spend cap.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 25000 }
+      },
+      "exceptionTriggers": [
+        { "code": "expedite_freight_cap_exceeded", "condition": "Air-freight surcharge or spot-market price premium exceeds 15 percent over contract baseline", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": true },
+        { "code": "requisition_above_cap", "condition": "Total urgent procurement value exceeds delegated autonomous PO threshold", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-28",
+      "name": "SupplierDeliveryMilestone",
+      "domain": "fulfillment_supply",
+      "description": "Inbound vendor shipment milestone tracking ASN confirmation, quality inspection pass, and downstream factory schedule impact.",
+      "lifecycleStates": ["scheduled", "asn_confirmed", "in_transit", "qc_inspected", "dock_received"],
+      "ownerRoles": ["DW-10", "DW-12"],
+      "linkedObjects": ["OBJ-25", "OBJ-27", "OBJ-46", "OBJ-55"],
+      "externalSoRConnectors": ["SRM", "ERP", "WMS"],
+      "eliminatedHumanGlue": "Eliminates procurement expediters chasing supplier updates over personal messaging apps one PO at a time.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-28",
+        "summary": "Absorb minor inbound ETA updates within 2-day buffer and automatically sync updated availability to factory scheduling.",
+        "reversibleWrite": true,
+        "thresholds": { "maxLeadTimeDeltaDays": 2 }
+      },
+      "exceptionTriggers": [
+        { "code": "incoming_qc_lot_rejection", "condition": "Received supplier lot fails incoming quality sampling threshold", "escalationRole": "plant_operations_director", "irreducibleHumanJudgment": true },
+        { "code": "chronic_supplier_delay", "condition": "Supplier misses committed delivery window by more than 5 days on critical-path SKU", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-29",
+      "name": "ColdChainShipmentBatch",
+      "domain": "fulfillment_supply",
+      "description": "Temperature-monitored logistics batch for reagents, medical devices, or perishables tracking sensor telemetry, lane handoffs, and thermal compliance.",
+      "lifecycleStates": ["packed_validated", "in_transit", "checkpoint_verified", "delivered", "qa_released"],
+      "ownerRoles": ["DW-13"],
+      "linkedObjects": ["OBJ-13", "OBJ-23", "OBJ-30", "OBJ-69"],
+      "externalSoRConnectors": ["TMS", "IoTTelemetry", "WMS", "QMS"],
+      "eliminatedHumanGlue": "Eliminates dispatchers manually polling three carrier websites and texting drivers when ambient temperatures spike.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-29",
+        "summary": "Auto-log compliant telemetry checkpoints and execute standard re-icing or hub reroutes when thermal excursion stays under 15 minutes.",
+        "reversibleWrite": true,
+        "thresholds": { "maxTempExcursionMinutes": 15 }
+      },
+      "exceptionTriggers": [
+        { "code": "coldchain_excursion_critical", "condition": "Batch temperature breaches validated stability window for more than 15 minutes", "escalationRole": "logistics_quality_director", "irreducibleHumanJudgment": true },
+        { "code": "customs_cold_storage_hold", "condition": "Port inspection delays batch beyond passive coolant autonomy limit", "escalationRole": "logistics_quality_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-30",
+      "name": "WarehouseAllocationSlot",
+      "domain": "fulfillment_supply",
+      "description": "Coordinated dock, staging bay, and order-kitting slot linking completed factory output to installation trucks or regional distribution.",
+      "lifecycleStates": ["requested", "reserved", "staged", "loaded", "dispatched"],
+      "ownerRoles": ["DW-13", "DW-07"],
+      "linkedObjects": ["OBJ-24", "OBJ-25", "OBJ-29", "OBJ-32"],
+      "externalSoRConnectors": ["WMS", "TMS", "ERP"],
+      "eliminatedHumanGlue": "Eliminates warehouse leads juggling verbal truck arrival estimates and double-booked installation staging zones.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-30",
+        "summary": "Reserve and rebalance staging slots automatically as production finish timestamps and route plans update.",
+        "reversibleWrite": true,
+        "thresholds": { "maxLeadTimeDeltaDays": 2 }
+      },
+      "exceptionTriggers": [
+        { "code": "hub_capacity_saturation", "condition": "Regional warehouse staging occupancy exceeds 95 percent requiring overflow 3PL lease", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": true },
+        { "code": "partial_kit_shipment_request", "condition": "Sales requests shipping incomplete custom-home order before missing component arrives", "escalationRole": "regional_delivery_manager", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-31",
+      "name": "SiteMeasurementAppointment",
+      "domain": "fulfillment_supply",
+      "description": "Precision on-site laser measurement booking synchronizing customer availability, field technician routing, and CAD update verification.",
+      "lifecycleStates": ["requested", "confirmed", "on_site_captured", "cad_synced", "completed"],
+      "ownerRoles": ["DW-07"],
+      "linkedObjects": ["OBJ-02", "OBJ-10", "OBJ-32", "OBJ-34"],
+      "externalSoRConnectors": ["FSM", "CAD/VR", "IM"],
+      "eliminatedHumanGlue": "Eliminates store reps acting as human switchboards rescheduling measurement visits between homeowners and field technicians.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-31",
+        "summary": "Confirm appointments, optimize technician territory routing, and push verified measurements back into CAD automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true, "maxLeadTimeDeltaDays": 3 }
+      },
+      "exceptionTriggers": [
+        { "code": "site_not_ready_penalty", "condition": "Construction site lacks floor leveling or wall prep on repeat visit requiring fee waiver decision", "escalationRole": "regional_delivery_manager", "irreducibleHumanJudgment": true },
+        { "code": "major_dimension_discrepancy", "condition": "Laser scan differs from initial floorplan by more than 10 percent impacting quoted price", "escalationRole": "chief_design_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-32",
+      "name": "InstallationDispatchTask",
+      "domain": "fulfillment_supply",
+      "description": "End-to-end field installation crew dispatch object confirming complete kit arrival, crew certification, site readiness, and job completion.",
+      "lifecycleStates": ["kitting_verified", "crew_assigned", "in_progress", "punchlist_open", "accepted"],
+      "ownerRoles": ["DW-07"],
+      "linkedObjects": ["OBJ-30", "OBJ-31", "OBJ-33", "OBJ-34"],
+      "externalSoRConnectors": ["FSM", "WMS", "IM"],
+      "eliminatedHumanGlue": "Eliminates crews arriving on site only to discover missing panels or unconfirmed elevator access.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-32",
+        "summary": "Dispatch certified installation crews automatically once 100 percent kit staging and customer slot confirmation are verified.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "site_damage_claim", "condition": "Property damage or utility strike reported during installation execution", "escalationRole": "regional_delivery_manager", "irreducibleHumanJudgment": true },
+        { "code": "multi_visit_sla_breach", "condition": "Installation requires a third return visit triggering contractual delay compensation", "escalationRole": "customer_service_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-33",
+      "name": "RemoteVideoTriageSession",
+      "domain": "field_aftersales",
+      "description": "Guided visual and video diagnostic session resolving calibration, hinge adjustment, or software issues remotely before dispatching field engineers.",
+      "lifecycleStates": ["initiated", "visual_captured", "root_cause_classified", "resolved_remotely", "escalated_to_dispatch"],
+      "ownerRoles": ["DW-06"],
+      "linkedObjects": ["OBJ-32", "OBJ-35", "OBJ-36", "OBJ-38", "OBJ-40"],
+      "externalSoRConnectors": ["VideoSupport", "CRM", "FSM", "IM"],
+      "eliminatedHumanGlue": "Eliminates blind on-site service truck rolls caused by vague phone symptoms and missing installation photos.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-33",
+        "summary": "Guide remote resolution steps and close verified non-hardware tickets autonomously when visual diagnostic confidence meets floor.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.85 }
+      },
+      "exceptionTriggers": [
+        { "code": "safety_hazard_detected", "condition": "Visual feed reveals electrical hazard, structural instability, or clinical device safety risk", "escalationRole": "customer_service_director", "irreducibleHumanJudgment": true },
+        { "code": "high_emotion_escalation", "condition": "Customer rejects remote triage and demands immediate executive intervention", "escalationRole": "customer_service_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-34",
+      "name": "InstallationAcceptanceRecord",
+      "domain": "field_aftersales",
+      "description": "Geo-stamped, photo-verified digital acceptance certificate confirming completed delivery and triggering warranty start and final invoicing.",
+      "lifecycleStates": ["pending_inspection", "photos_verified", "customer_signed", "invoice_triggered", "archived"],
+      "ownerRoles": ["DW-07", "DW-06"],
+      "linkedObjects": ["OBJ-31", "OBJ-32", "OBJ-35", "OBJ-42"],
+      "externalSoRConnectors": ["FSM", "ERP", "CRM"],
+      "eliminatedHumanGlue": "Eliminates paper sign-off forms sitting in technician gloveboxes for weeks and delaying revenue invoicing.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-34",
+        "summary": "Verify checklist photo completeness, activate warranty entitlement, and release ERP final billing automatically upon digital signature.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.88 }
+      },
+      "exceptionTriggers": [
+        { "code": "conditional_acceptance_dispute", "condition": "Customer signs with open aesthetic or functional defect holdback", "escalationRole": "regional_delivery_manager", "irreducibleHumanJudgment": true },
+        { "code": "acceptance_signature_refusal", "condition": "Customer refuses acceptance sign-off citing unagreed scope change", "escalationRole": "customer_service_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-35",
+      "name": "WarrantyClaimObject",
+      "domain": "field_aftersales",
+      "description": "Structured entitlement and remediation object linking installation acceptance, failure evidence, parts replacement, and credit-note issuance.",
+      "lifecycleStates": ["submitted", "entitlement_verified", "adjudicated", "remediation_dispatched", "closed"],
+      "ownerRoles": ["DW-15"],
+      "linkedObjects": ["OBJ-33", "OBJ-34", "OBJ-36", "OBJ-40", "OBJ-42"],
+      "externalSoRConnectors": ["CRM", "ERP", "FSM"],
+      "eliminatedHumanGlue": "Eliminates multi-week email transfers between support, quality assurance, and finance verifying warranty dates and receipts.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-35",
+        "summary": "Approve in-warranty standard part replacements or credit notes automatically up to policy value cap.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 5000 }
+      },
+      "exceptionTriggers": [
+        { "code": "goodwill_out_of_warranty", "condition": "Claim falls outside warranty term and rep requests commercial goodwill exception", "escalationRole": "customer_director", "irreducibleHumanJudgment": true },
+        { "code": "claim_value_above_cap", "condition": "Replacement or refund claim exceeds delegated autonomous adjudication cap", "escalationRole": "customer_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-36",
+      "name": "SparePartDispatchTicket",
+      "domain": "field_aftersales",
+      "description": "Targeted replacement-part dispatch ticket linking diagnosed failure codes to nearest regional hub inventory and field engineer schedule.",
+      "lifecycleStates": ["diagnosed", "stock_located", "dispatched", "installed", "core_returned"],
+      "ownerRoles": ["DW-14", "DW-06"],
+      "linkedObjects": ["OBJ-33", "OBJ-35", "OBJ-37", "OBJ-38"],
+      "externalSoRConnectors": ["WMS", "FSM", "ERP"],
+      "eliminatedHumanGlue": "Eliminates field technicians ordering wrong spare parts via voice notes and making two trips to every repair site.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-36",
+        "summary": "Allocate and ship policy-covered spare parts from nearest regional warehouse when failure diagnosis is confirmed.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 4000, "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "emergency_air_courier_cap", "condition": "Critical equipment downtime requires charter or air freight exceeding spend threshold", "escalationRole": "field_service_operations_manager", "irreducibleHumanJudgment": true },
+        { "code": "serial_batch_defect_cluster", "condition": "Three or more identical part failures occur within the same manufacturing lot", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-37",
+      "name": "FieldEngineerWorkLog",
+      "domain": "field_aftersales",
+      "description": "Structured on-site repair log capturing parts consumed, root-cause codes, calibration outputs, and technician time directly into the failure graph.",
+      "lifecycleStates": ["checked_in", "work_logged", "calibration_verified", "signed_off", "synced_to_erp"],
+      "ownerRoles": ["DW-14"],
+      "linkedObjects": ["OBJ-36", "OBJ-38", "OBJ-39", "OBJ-42"],
+      "externalSoRConnectors": ["FSM", "ERP", "QMS"],
+      "eliminatedHumanGlue": "Eliminates illegible paper service tickets and missing field failure root causes that never reach engineering.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-37",
+        "summary": "Normalize structured repair logs, deduct van-stock parts, and sync billable service hours automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "unplanned_out_of_scope_repair", "condition": "Engineer discovers unrelated customer-caused damage requiring paid quote approval", "escalationRole": "field_service_operations_manager", "irreducibleHumanJudgment": false },
+        { "code": "regulatory_adverse_event", "condition": "Medical device field failure meets mandatory regulatory reporting criteria", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-38",
+      "name": "EquipmentFailureGraph",
+      "domain": "field_aftersales",
+      "description": "Cross-fleet reliability knowledge graph linking symptoms, part batches, failure modes, and verified remote or on-site remediation recipes.",
+      "lifecycleStates": ["signal_ingested", "pattern_clustered", "recipe_published", "ecn_feedback_linked", "monitored"],
+      "ownerRoles": ["DW-14", "DW-06"],
+      "linkedObjects": ["OBJ-15", "OBJ-33", "OBJ-36", "OBJ-37", "OBJ-39"],
+      "externalSoRConnectors": ["CloudDW", "PLM", "FSM"],
+      "eliminatedHumanGlue": "Eliminates hard-won troubleshooting know-how staying locked inside senior engineers' heads across regional branches.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-38",
+        "summary": "Update failure-to-remediation probability edges automatically from verified closed work logs and video triage sessions.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.80 }
+      },
+      "exceptionTriggers": [
+        { "code": "fleet_recall_threshold", "condition": "Failure cluster velocity crosses safety or quality recall review threshold", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true },
+        { "code": "supplier_quality_claim", "condition": "Root-cause graph attributes systematic defect to Tier-1 component supplier", "escalationRole": "vp_supply_chain", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-39",
+      "name": "PreventiveMaintenancePlan",
+      "domain": "field_aftersales",
+      "description": "Proactive maintenance schedule triggered by runtime cycles, failure-graph predictions, and SLA contracts before unplanned downtime hits.",
+      "lifecycleStates": ["scheduled", "parts_prepositioned", "customer_confirmed", "executed", "next_cycle_queued"],
+      "ownerRoles": ["DW-14"],
+      "linkedObjects": ["OBJ-37", "OBJ-38", "OBJ-22", "OBJ-54"],
+      "externalSoRConnectors": ["FSM", "IoTTelemetry", "CRM"],
+      "eliminatedHumanGlue": "Eliminates service coordinators tracking hundreds of annual maintenance due dates in brittle calendar spreadsheets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-39",
+        "summary": "Schedule routine preventive maintenance visits and pre-allocate standard consumable kits automatically within regional routes.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "customer_pm_deferral_risk", "condition": "Client defers mandatory clinical or safety maintenance beyond warranty compliance window", "escalationRole": "field_service_operations_manager", "irreducibleHumanJudgment": true },
+        { "code": "fleet_retrofit_budget", "condition": "Proactive component swap across multiple sites exceeds standard maintenance allowance", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-40",
+      "name": "CustomerEscalationCase",
+      "domain": "field_aftersales",
+      "description": "High-priority service recovery dossier uniting timeline facts, financial exposure, and cross-department remediation actions for executive resolution.",
+      "lifecycleStates": ["opened", "dossier_assembled", "executive_assigned", "remediation_active", "resolved"],
+      "ownerRoles": ["DW-15", "DW-06"],
+      "linkedObjects": ["OBJ-33", "OBJ-35", "OBJ-54", "OBJ-64"],
+      "externalSoRConnectors": ["CRM", "IM", "FSM"],
+      "eliminatedHumanGlue": "Eliminates executives spending two hours asking five managers for the real story behind an angry client escalation.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-40",
+        "summary": "Auto-compile complete object chronology and root-cause evidence within minutes, while reserving final customer recovery commitments for humans.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 1500 }
+      },
+      "exceptionTriggers": [
+        { "code": "high_emotion_customer_deescalation", "condition": "Escalation involves emotional executive complaint, social media exposure, or contract cancellation threat", "escalationRole": "customer_director", "irreducibleHumanJudgment": true },
+        { "code": "legal_demand_notice", "condition": "Customer threatens arbitration, regulatory complaint, or formal legal claim", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-41",
+      "name": "CreditLimitEvaluation",
+      "domain": "finance_dealdesk",
+      "description": "Real-time customer credit exposure model evaluating payment history, open AR aging, and requested order volume before fulfillment release.",
+      "lifecycleStates": ["requested", "scored", "approved_or_capped", "monitored", "under_review"],
+      "ownerRoles": ["DW-16"],
+      "linkedObjects": ["OBJ-04", "OBJ-17", "OBJ-20", "OBJ-43"],
+      "externalSoRConnectors": ["ERP", "CRM", "CreditBureauAPI"],
+      "eliminatedHumanGlue": "Eliminates sales waiting days for finance clerks to manually sum open ERP orders and aging buckets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-41",
+        "summary": "Auto-approve credit extensions within corporate risk score floor and up to 15 percent temporary seasonal headroom.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 200000 }
+      },
+      "exceptionTriggers": [
+        { "code": "distressed_credit_override", "condition": "Account has 60+ day past-due balance yet sales requests shipment release", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": true },
+        { "code": "credit_exposure_above_cap", "condition": "Total customer credit line exceeds delegated automated limit", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-42",
+      "name": "InvoiceReconciliationRecord",
+      "domain": "finance_dealdesk",
+      "description": "Automated three-way match object reconciling Sales Order terms, Installation Acceptance or Delivery proof, and ERP invoice ledger entries.",
+      "lifecycleStates": ["pending_match", "matched", "variance_flagged", "posted", "paid"],
+      "ownerRoles": ["DW-16"],
+      "linkedObjects": ["OBJ-17", "OBJ-21", "OBJ-34", "OBJ-43", "OBJ-48"],
+      "externalSoRConnectors": ["ERP", "BillingEngine", "BankFeed"],
+      "eliminatedHumanGlue": "Eliminates accounts receivable teams manually matching PDF remittance advices against ERP invoice rows.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-42",
+        "summary": "Auto-reconcile and post invoices when three-way amount variance is under 1 percent or small rounding tolerance.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 500000, "maxMarginDropPct": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "invoice_dispute_variance", "condition": "Customer short-pays invoice citing undelivered items or disputed pricing", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": false },
+        { "code": "duplicate_billing_anomaly", "condition": "Ledger match detects potential double-invoicing or unlinked credit memo", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-43",
+      "name": "AccountsReceivableDunning",
+      "domain": "finance_dealdesk",
+      "description": "Context-aware receivable follow-up sequence coordinating polite reminders with active service escalations so angry clients are not blindsided.",
+      "lifecycleStates": ["aging_detected", "reminder_sent", "promise_to_pay", "escalated_hold", "collected"],
+      "ownerRoles": ["DW-16"],
+      "linkedObjects": ["OBJ-40", "OBJ-41", "OBJ-42", "OBJ-54"],
+      "externalSoRConnectors": ["ERP", "CRM", "IM"],
+      "eliminatedHumanGlue": "Eliminates awkward cross-department collisions where finance sends dunning letters during unresolved service outages.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-43",
+        "summary": "Execute tiered L1/L2 payment reminders automatically when zero open critical service escalations exist on the account.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 100000 }
+      },
+      "exceptionTriggers": [
+        { "code": "hard_credit_freeze_key_account", "condition": "Overdue balance exceeds 90 days on a strategic key account requiring shipment suspension", "escalationRole": "corporate_credit_controller", "irreducibleHumanJudgment": true },
+        { "code": "bad_debt_restructuring", "condition": "Customer requests formal installment restructuring or partial debt write-off", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-44",
+      "name": "MarginVarianceAlert",
+      "domain": "finance_dealdesk",
+      "description": "Early-warning margin drift object catching raw-material cost hikes, ECN cost adders, freight surges, or discount erosion before close.",
+      "lifecycleStates": ["triggered", "drivers_attributed", "remediation_proposed", "acknowledged", "closed"],
+      "ownerRoles": ["DW-17"],
+      "linkedObjects": ["OBJ-15", "OBJ-18", "OBJ-52", "OBJ-56"],
+      "externalSoRConnectors": ["ERP", "CloudDW", "CPQ"],
+      "eliminatedHumanGlue": "Eliminates discovering gross-margin erosion 20 days after month-end when financial statements finally close.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-44",
+        "summary": "Log and attribute variance drivers automatically and refresh quote cost tables when margin drift stays within 3 percent.",
+        "reversibleWrite": true,
+        "thresholds": { "maxMarginDropPct": 3.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "severe_margin_erosion", "condition": "Order batch or product line gross margin drops more than 3 percentage points below budget", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "negative_margin_order_block", "condition": "Combined discount and expedite cost pushes individual order below zero contribution margin", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-45",
+      "name": "CostCenterBudgetTransfer",
+      "domain": "finance_dealdesk",
+      "description": "Structured budget reallocation request moving approved departmental funds cleanly across operational line items with full auditability.",
+      "lifecycleStates": ["requested", "policy_validated", "transferred", "reconciled", "closed"],
+      "ownerRoles": ["DW-17"],
+      "linkedObjects": ["OBJ-27", "OBJ-46", "OBJ-56", "OBJ-60"],
+      "externalSoRConnectors": ["ERP", "FP&A"],
+      "eliminatedHumanGlue": "Eliminates multi-week FP&A email threads approving minor intra-department budget shifts.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-45",
+        "summary": "Execute intra-BU budget transfers automatically up to delegated threshold when net department ceiling remains unchanged.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 25000 }
+      },
+      "exceptionTriggers": [
+        { "code": "cross_bu_resource_tradeoff", "condition": "Transfer shifts capital across distinct business units or alters headcount envelope", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "budget_ceiling_expansion", "condition": "Request increases total quarterly operating budget above board-approved forecast", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-46",
+      "name": "VendorPaymentMilestone",
+      "domain": "finance_dealdesk",
+      "description": "Accounts payable release object verifying purchase order terms, supplier delivery QC pass, and tax invoice accuracy before disbursement.",
+      "lifecycleStates": ["milestone_met", "three_way_verified", "scheduled_for_pay", "disbursed", "archived"],
+      "ownerRoles": ["DW-17"],
+      "linkedObjects": ["OBJ-27", "OBJ-28", "OBJ-45", "OBJ-48"],
+      "externalSoRConnectors": ["ERP", "SRM", "Treasury"],
+      "eliminatedHumanGlue": "Eliminates AP clerks manually chasing factory receiving slips and tax vouchers before every payment run.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-46",
+        "summary": "Queue contracted vendor payments automatically when PO, QC dock receipt, and tax voucher match with zero variance.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 75000 }
+      },
+      "exceptionTriggers": [
+        { "code": "bank_account_change_fraud_check", "condition": "Vendor remittance bank details changed since last verified payout", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "payment_above_treasury_cap", "condition": "Single vendor disbursement exceeds automated AP batch cap", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-47",
+      "name": "CommissionSettlementLedger",
+      "domain": "finance_dealdesk",
+      "description": "Transparent sales and partner commission ledger computed directly from reconciled invoice collection and margin realization objects.",
+      "lifecycleStates": ["accrued", "collection_verified", "statement_published", "dispute_window_closed", "paid"],
+      "ownerRoles": ["DW-18"],
+      "linkedObjects": ["OBJ-21", "OBJ-42", "OBJ-72"],
+      "externalSoRConnectors": ["ERP", "CRM", "Payroll"],
+      "eliminatedHumanGlue": "Eliminates sales ops spending five days every month manually calculating shadow commission spreadsheets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-47",
+        "summary": "Accrue and publish standard commission statements automatically once customer invoice payment clears bank feed.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 50000 }
+      },
+      "exceptionTriggers": [
+        { "code": "split_credit_arbitration", "condition": "Two sales territories dispute attribution split on a joint enterprise deal", "escalationRole": "vp_channel_finance", "irreducibleHumanJudgment": true },
+        { "code": "commission_clawback_waiver", "condition": "Early customer churn triggers clawback rule and sales leader requests exception", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-48",
+      "name": "TaxComplianceVoucher",
+      "domain": "finance_dealdesk",
+      "description": "Structured domestic VAT or cross-border customs tax voucher object validating entity IDs, tax rates, and statutory filing readiness.",
+      "lifecycleStates": ["generated", "fields_validated", "matched_to_ledger", "filed", "archived"],
+      "ownerRoles": ["DW-17", "DW-22"],
+      "linkedObjects": ["OBJ-23", "OBJ-42", "OBJ-46", "OBJ-69"],
+      "externalSoRConnectors": ["ERP", "TaxEngine", "CustomsBrokerAPI"],
+      "eliminatedHumanGlue": "Eliminates tax accountants manually cross-checking hundreds of cross-border invoice PDFs for mismatched tax IDs.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-48",
+        "summary": "Validate and archive standard VAT and export rebate vouchers automatically when rate tables and entity IDs match.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.95 }
+      },
+      "exceptionTriggers": [
+        { "code": "cross_jurisdiction_tax_nexus", "condition": "New regional sales volume crosses local VAT or nexus registration threshold", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "statutory_audit_query", "condition": "External tax authority flags voucher discrepancy requiring formal response", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-49",
+      "name": "RegionalSalesDiagnosis",
+      "domain": "regional_bi_action",
+      "description": "Role-scoped regional commercial diagnostic synthesized directly from cloud data warehouse tables into plain-language root causes and next actions.",
+      "lifecycleStates": ["synthesized", "scope_verified", "published_to_region", "actions_assigned", "outcome_tracked"],
+      "ownerRoles": ["DW-04"],
+      "linkedObjects": ["OBJ-05", "OBJ-07", "OBJ-50", "OBJ-52", "OBJ-53"],
+      "externalSoRConnectors": ["CloudDW", "CRM", "ERP", "IM"],
+      "eliminatedHumanGlue": "Eliminates regional directors waiting 4 to 6 days for HQ BI analysts to write SQL queries and email static decks.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-49",
+        "summary": "Run scoped regional warehouse diagnostics on demand and publish structured insights strictly inside the actor's authorized region.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true, "minConfidenceScore": 0.80 }
+      },
+      "exceptionTriggers": [
+        { "code": "cross_region_data_probe", "condition": "User or workflow requests comparative slices outside assigned RBAC regional boundary", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": false },
+        { "code": "structural_territory_collapse", "condition": "Regional revenue drops more than 20 percent YoY across multiple core hospital or store accounts", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-50",
+      "name": "StoreConversionAnomaly",
+      "domain": "regional_bi_action",
+      "description": "Early-detection retail or showroom funnel anomaly identifying traffic-to-design or quote-to-close drop-offs by store and rep.",
+      "lifecycleStates": ["detected", "root_cause_scored", "coaching_brief_issued", "remediated", "normalized"],
+      "ownerRoles": ["DW-04", "DW-01"],
+      "linkedObjects": ["OBJ-01", "OBJ-07", "OBJ-49", "OBJ-66"],
+      "externalSoRConnectors": ["CloudDW", "POS", "CRM"],
+      "eliminatedHumanGlue": "Eliminates discovering underperforming stores only during monthly regional review meetings.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-50",
+        "summary": "Detect statistically significant store conversion drops and push targeted coaching checklists within the store's regional scope.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "suspected_channel_leakage", "condition": "High footfall paired with abnormally low POS booking suggests off-system side-dealing", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": true },
+        { "code": "store_closure_review", "condition": "Sustained three-month conversion collapse breaches store unit-economics viability", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-51",
+      "name": "DistributorInventoryHealth",
+      "domain": "regional_bi_action",
+      "description": "Channel stock-aging, days-on-hand, and stockout risk signal balancing distributor sell-in against real downstream hospital or retail pull.",
+      "lifecycleStates": ["computed", "risk_banded", "rebalance_proposed", "executed", "healthy"],
+      "ownerRoles": ["DW-04", "DW-26"],
+      "linkedObjects": ["OBJ-05", "OBJ-24", "OBJ-49", "OBJ-55"],
+      "externalSoRConnectors": ["CloudDW", "DMS", "ERP"],
+      "eliminatedHumanGlue": "Eliminates blind end-of-quarter channel stuffing caused by disconnected distributor inventory spreadsheets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-51",
+        "summary": "Compute channel days-on-hand and issue automated replenishment or stock-transfer recommendations inside regional scope.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "expiring_reagent_inventory", "condition": "Medical or perishable distributor inventory approaches shelf-life write-off window", "escalationRole": "regional_commercial_director", "irreducibleHumanJudgment": true },
+        { "code": "channel_overstock_halt", "condition": "Distributor inventory exceeds 120 days-on-hand requiring sell-in quota adjustment", "escalationRole": "vp_commercial", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-52",
+      "name": "ProductMixMarginSignal",
+      "domain": "regional_bi_action",
+      "description": "SKU and product-line profitability signal highlighting high-margin upsell opportunities and margin-dilutive discount clusters by region.",
+      "lifecycleStates": ["analyzed", "opportunity_ranked", "field_brief_linked", "campaign_adjusted", "archived"],
+      "ownerRoles": ["DW-04", "DW-17"],
+      "linkedObjects": ["OBJ-44", "OBJ-49", "OBJ-53", "OBJ-56"],
+      "externalSoRConnectors": ["CloudDW", "ERP", "CRM"],
+      "eliminatedHumanGlue": "Eliminates field sales pushing low-margin legacy SKUs because margin analytics never left finance spreadsheets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-52",
+        "summary": "Publish scoped SKU margin rankings and bundle prompts to regional sales coaches without exposing confidential cross-region pricing.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true, "maxMarginDropPct": 3.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "catalog_repricing_trigger", "condition": "Sustained raw-material inflation requires enterprise-wide list price revision", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "sku_sunset_decision", "condition": "Product line contribution margin remains below threshold for two consecutive quarters", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-53",
+      "name": "FieldRepDailyActionBrief",
+      "domain": "regional_bi_action",
+      "description": "Morning action-ready briefing pushed to territory reps translating warehouse anomalies, open tenders, and renewal risks into concrete visit priorities.",
+      "lifecycleStates": ["compiled", "delivered_to_rep", "visits_logged", "feedback_captured", "closed"],
+      "ownerRoles": ["DW-05"],
+      "linkedObjects": ["OBJ-04", "OBJ-06", "OBJ-49", "OBJ-52", "OBJ-54"],
+      "externalSoRConnectors": ["IM", "CRM", "CloudDW"],
+      "eliminatedHumanGlue": "Eliminates field reps starting every morning digging through BI portals, chat groups, and stale Excel target lists.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-53",
+        "summary": "Generate and deliver role-scoped daily territory action briefs automatically before 08:00 local business time.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "executive_key_account_intervention", "condition": "Brief identifies urgent C-suite competitive threat requiring VP co-visit", "escalationRole": "territory_sales_vp", "irreducibleHumanJudgment": true },
+        { "code": "compliance_visit_restriction", "condition": "Target medical institution has an active procurement blackout or compliance freeze", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-54",
+      "name": "ChurnRiskEarlyWarning",
+      "domain": "regional_bi_action",
+      "description": "Composite retention risk signal fusing declining usage, open service escalations, overdue invoices, and stakeholder turnover.",
+      "lifecycleStates": ["detected", "drivers_ranked", "playbook_active", "stabilized", "churned"],
+      "ownerRoles": ["DW-19"],
+      "linkedObjects": ["OBJ-04", "OBJ-22", "OBJ-40", "OBJ-43", "OBJ-53"],
+      "externalSoRConnectors": ["CloudDW", "CRM", "BillingEngine", "FSM"],
+      "eliminatedHumanGlue": "Eliminates learning about customer churn only when the cancellation email lands 30 days before renewal.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-54",
+        "summary": "Score account risk continuously and launch automated enablement or service-check outreach for medium-risk accounts.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 100000 }
+      },
+      "exceptionTriggers": [
+        { "code": "strategic_account_churn_alert", "condition": "Top-decile ARR account crosses critical churn risk score requiring executive save plan", "escalationRole": "vp_customer_success", "irreducibleHumanJudgment": true },
+        { "code": "multi_account_product_defect", "condition": "Cluster of churn warnings traces back to a systemic product regression", "escalationRole": "vp_engineering", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-55",
+      "name": "SupplyBottleneckForecast",
+      "domain": "regional_bi_action",
+      "description": "Forward-looking capacity and component constraint forecast connecting sales pipeline demand directly to factory and supplier lead times.",
+      "lifecycleStates": ["modeled", "constraint_flagged", "buffer_adjusted", "mitigated", "archived"],
+      "ownerRoles": ["DW-26", "DW-10"],
+      "linkedObjects": ["OBJ-25", "OBJ-26", "OBJ-28", "OBJ-51", "OBJ-56"],
+      "externalSoRConnectors": ["CloudDW", "ERP", "MES", "SRM"],
+      "eliminatedHumanGlue": "Eliminates monthly S&OP spreadsheet wars where sales forecasts and factory capacity live in separate realities.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-55",
+        "summary": "Refresh rolling 8-week capacity forecasts and adjust safety-stock triggers automatically within approved working-capital caps.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 100000 }
+      },
+      "exceptionTriggers": [
+        { "code": "capex_capacity_expansion", "condition": "Forecast shows sustained 120 percent utilization requiring new production tooling or shifts", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "cross_region_allocation_rationing", "condition": "Constrained supply forces priority rationing across competing regional markets", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-56",
+      "name": "ExecutiveVelocityScorecard",
+      "domain": "regional_bi_action",
+      "description": "Live organizational speed dashboard measuring end-to-end cycle times, HOTL green-lane ratio, manager approval load, and handoff loss across domains.",
+      "lifecycleStates": ["aggregated", "anomalies_highlighted", "published_to_execs", "rebalancing_logged", "archived"],
+      "ownerRoles": ["DW-26"],
+      "linkedObjects": ["OBJ-44", "OBJ-45", "OBJ-52", "OBJ-55", "OBJ-63", "OBJ-70"],
+      "externalSoRConnectors": ["CloudDW", "ERP", "CRM", "IM"],
+      "eliminatedHumanGlue": "Eliminates chief-of-staff teams spending two days every week manually assembling executive operational review slides.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-56",
+        "summary": "Continuously recompute organizational latency, queue wait ratio, and manager span metrics across all 9 domains.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.90 }
+      },
+      "exceptionTriggers": [
+        { "code": "manager_span_overload", "condition": "Human exception escalation queue exceeds target manager span ceiling for two straight weeks", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "org_bottleneck_regression", "condition": "Domain median workflow cycle time degrades more than 25 percent against rolling baseline", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-57",
+      "name": "HotlGreenLanePolicy",
+      "domain": "org_rules_governance",
+      "description": "Versioned machine-readable policy contract defining exact numeric thresholds and conditions under which digital workers execute autonomously.",
+      "lifecycleStates": ["drafted", "simulated", "active", "under_review", "deprecated"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-58", "OBJ-60", "OBJ-61", "OBJ-64"],
+      "externalSoRConnectors": ["PolicyRegistry", "ERP", "CRM"],
+      "eliminatedHumanGlue": "Replaces undocumented tribal approval norms with explicit, testable autonomous operating envelopes.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-57",
+        "summary": "Evaluate runtime transitions deterministically against active green-lane policy version while requiring human approval to alter caps.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "autonomy_cap_expansion", "condition": "Proposal raises financial or legal autonomy thresholds beyond current executive charter", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "policy_conflict_detected", "condition": "Two overlapping green-lane rules yield contradictory verdicts on the same object", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-58",
+      "name": "ExceptionEscalationRule",
+      "domain": "org_rules_governance",
+      "description": "Deterministic routing specification mapping policy breaches and ambiguity triggers to the exact human authority and SLA escalation path.",
+      "lifecycleStates": ["defined", "validated", "active", "fallback_triggered", "retired"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-57", "OBJ-63", "OBJ-64"],
+      "externalSoRConnectors": ["PolicyRegistry", "IM", "OA"],
+      "eliminatedHumanGlue": "Eliminates exception tickets bouncing between five managers because nobody knows who owns the sign-off.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-58",
+        "summary": "Route exception dossiers immediately to primary human owner and auto-failover to designated deputy when SLA timer expires.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "unassigned_escalation_owner", "condition": "Both primary authority and backup deputy are out-of-office or vacated", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "sla_breach_critical_exception", "condition": "High-severity human exception sits unreviewed beyond contractual response SLA", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-59",
+      "name": "MultiRegionRbacScope",
+      "domain": "org_rules_governance",
+      "description": "Role-and-region access boundary contract ensuring digital workers and regional users read and mutate strictly their authorized territory slices.",
+      "lifecycleStates": ["provisioned", "active", "audited", "scoped_updated", "revoked"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-49", "OBJ-57", "OBJ-61", "OBJ-62"],
+      "externalSoRConnectors": ["IAM", "CloudDW", "CRM", "ERP"],
+      "eliminatedHumanGlue": "Eliminates manual DBA export gates by letting regional managers query live warehouse insights safely within hard region scopes.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-59",
+        "summary": "Enforce strict region-tag equivalence on every scoped query and deterministically deny cross-region access probes.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "cross_region_rbac_violation", "condition": "Actor attempts to read or mutate object belonging to an unauthorized region", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": false },
+        { "code": "temporary_cross_region_grant", "condition": "Executive requests time-boxed cross-region visibility during territory restructuring", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-60",
+      "name": "PreWriteRollbackSnapshot",
+      "domain": "org_rules_governance",
+      "description": "Immutable pre-mutation state snapshot captured before every HOTL green-lane write so any autonomous action can be cleanly reversed in one step.",
+      "lifecycleStates": ["captured", "write_committed", "verified", "rolled_back", "expired_archived"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-45", "OBJ-57", "OBJ-61"],
+      "externalSoRConnectors": ["ObjectLedger", "ERP", "CRM"],
+      "eliminatedHumanGlue": "Gives CIOs reversible safety nets so teams stop demanding pre-emptive human approvals on routine system updates.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-60",
+        "summary": "Automatically capture deterministic pre-write snapshots and issue rollback tokens prior to every green-lane state mutation.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "irreversible_external_commit", "condition": "Downstream external payment or statutory filing cannot be reverted automatically once transmitted", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": true },
+        { "code": "rollback_conflict_detected", "condition": "Concurrent downstream mutation blocks clean single-step state rollback", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-61",
+      "name": "ObjectLineageAuditEntry",
+      "domain": "org_rules_governance",
+      "description": "Tamper-evident SHA-256 hash-chained ledger entry linking every state transition, actor role, policy version, and rollback token.",
+      "lifecycleStates": ["created", "hash_chained", "verified", "exported_for_audit", "archived"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-57", "OBJ-59", "OBJ-60", "OBJ-62"],
+      "externalSoRConnectors": ["ObjectLedger", "SIEM", "CloudDW"],
+      "eliminatedHumanGlue": "Eliminates multi-week manual audit evidence gathering across scattered IM screenshots and ERP change logs.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-61",
+        "summary": "Append cryptographically chained lineage records deterministically for every autonomous execution, escalation, and boundary denial.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "lineage_chain_integrity_alert", "condition": "Verification scan detects a broken hash link or out-of-order ledger mutation", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "external_regulatory_audit_export", "condition": "Formal external audit requests full signed lineage archive across fiscal periods", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-62",
+      "name": "RoleHandoverContinuityPack",
+      "domain": "org_rules_governance",
+      "description": "Auto-compiled transition package bundling open objects, customer preferences, pending commitments, and playbooks whenever a role changes hands.",
+      "lifecycleStates": ["triggered", "objects_bundled", "reviewed", "accepted_by_successor", "completed"],
+      "ownerRoles": ["DW-24"],
+      "linkedObjects": ["OBJ-04", "OBJ-08", "OBJ-59", "OBJ-61", "OBJ-71"],
+      "externalSoRConnectors": ["HRIS", "CRM", "IM", "ObjectLedger"],
+      "eliminatedHumanGlue": "Eliminates the 60-to-90-day organizational amnesia when a veteran rep, designer, or regional manager departs.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-62",
+        "summary": "Compile active accounts, open exception histories, and customer preference graphs automatically upon scheduled role transfer.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.85 }
+      },
+      "exceptionTriggers": [
+        { "code": "involuntary_offboarding_freeze", "condition": "Immediate sensitive departure requires coordinated IAM lock and legal preservation", "escalationRole": "hr_operations_director", "irreducibleHumanJudgment": true },
+        { "code": "unassigned_strategic_accounts", "condition": "Departing leader owns flagship accounts with no named human successor", "escalationRole": "territory_sales_vp", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-63",
+      "name": "ManagerSpanThresholdPolicy",
+      "domain": "org_rules_governance",
+      "description": "Governance rule monitoring human manager exception volume to ensure leaders stay focused on strategy rather than approval rubber-stamping.",
+      "lifecycleStates": ["calibrated", "monitoring", "saturation_warning", "policy_tuned", "archived"],
+      "ownerRoles": ["DW-25", "DW-26"],
+      "linkedObjects": ["OBJ-20", "OBJ-56", "OBJ-58", "OBJ-64"],
+      "externalSoRConnectors": ["PolicyRegistry", "CloudDW", "HRIS"],
+      "eliminatedHumanGlue": "Prevents organizations from slipping back into approval bottlenecks as transaction volume scales.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-63",
+        "summary": "Track exceptions per manager per week and flag noisy policies whose low rejection rate signals safe green-lane automation potential.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.85 }
+      },
+      "exceptionTriggers": [
+        { "code": "manager_span_ceiling_breached", "condition": "Human authority exceeds sustainable exception review hours for two consecutive cycles", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "rubber_stamp_drift_detected", "condition": "Human approver approves over 99 percent of escalations in under 5 seconds signaling miscalibrated policy", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-64",
+      "name": "IrreducibleHumanJudgmentGate",
+      "domain": "org_rules_governance",
+      "description": "Explicit hard-coded organizational boundary reserving strategic pricing, novel legal liability, high-emotion escalations, and executive trust strictly for humans.",
+      "lifecycleStates": ["registered", "enforced", "triggered_audit", "human_decided", "reviewed"],
+      "ownerRoles": ["DW-25"],
+      "linkedObjects": ["OBJ-19", "OBJ-40", "OBJ-57", "OBJ-58", "OBJ-63"],
+      "externalSoRConnectors": ["PolicyRegistry", "ObjectLedger"],
+      "eliminatedHumanGlue": "Eliminates ambiguity about what AI may automate versus what leadership explicitly owns, protecting brand and legal integrity.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-64",
+        "summary": "Never auto-close objects flagged under an irreducible human-judgment class; always assemble a structured dossier and route to human authority.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 1.0 }
+      },
+      "exceptionTriggers": [
+        { "code": "irreducible_human_judgment_mandatory", "condition": "Workflow invokes any of the 5 protected irreducible human-judgment classes", "escalationRole": "chief_operating_officer", "irreducibleHumanJudgment": true },
+        { "code": "gate_bypass_attempt", "condition": "Configuration change attempts to remove mandatory human escalation from a protected class", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-65",
+      "name": "DealerOnboardingDossier",
+      "domain": "partner_channel_ops",
+      "description": "Unified partner onboarding object coordinating legal entity verification, credit evaluation, storefront design, ERP setup, and initial training.",
+      "lifecycleStates": ["application_received", "kyc_credit_cleared", "contracts_executed", "systems_provisioned", "live_partner"],
+      "ownerRoles": ["DW-21"],
+      "linkedObjects": ["OBJ-05", "OBJ-41", "OBJ-66", "OBJ-71"],
+      "externalSoRConnectors": ["CRM", "ERP", "DMS", "CLM"],
+      "eliminatedHumanGlue": "Eliminates 45-day dealer onboarding stalls across disconnected legal, finance, IT, and channel spreadsheets.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-65",
+        "summary": "Advance standard dealer onboarding stages and provision DMS/ERP partner records automatically once KYC and credit clear.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "exclusive_territory_demand", "condition": "Prospective dealer demands multi-city exclusivity outside standard channel charter", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true },
+        { "code": "kyc_compliance_flag", "condition": "Entity background or beneficial ownership check returns unresolved compliance warning", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-66",
+      "name": "StoreLaunchReadinessCheck",
+      "domain": "partner_channel_ops",
+      "description": "Pre-opening store readiness object verifying display sample delivery, POS activation, staff certification, and opening promotional assets.",
+      "lifecycleStates": ["planned", "fixtures_verified", "staff_certified", "launch_cleared", "opened"],
+      "ownerRoles": ["DW-21"],
+      "linkedObjects": ["OBJ-50", "OBJ-65", "OBJ-67", "OBJ-71"],
+      "externalSoRConnectors": ["POS", "DMS", "FSM", "IM"],
+      "eliminatedHumanGlue": "Eliminates regional ops managers chasing opening checklists across 15 store-launch chat groups.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-66",
+        "summary": "Verify all digital readiness gates automatically and issue opening clearance once sample kits, POS, and certifications pass.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "launch_delay_penalty", "condition": "Display fixture or mall permit delay threatens committed grand-opening date", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true },
+        { "code": "brand_standard_waiver", "condition": "Franchisee requests deviation from corporate showroom visual identity standards", "escalationRole": "chief_design_director", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-67",
+      "name": "MarketingAssetApproval",
+      "domain": "partner_channel_ops",
+      "description": "Localized campaign creative and product claim approval object ensuring channel partners publish brand-consistent and legally compliant assets.",
+      "lifecycleStates": ["submitted", "brand_claim_checked", "approved", "published", "expired"],
+      "ownerRoles": ["DW-22"],
+      "linkedObjects": ["OBJ-07", "OBJ-66", "OBJ-68", "OBJ-69"],
+      "externalSoRConnectors": ["DAM", "EcommercePlatform", "IM"],
+      "eliminatedHumanGlue": "Eliminates creative review bottlenecks where dozens of routine dealer price-card tweaks wait a week for HQ marketing sign-off.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-67",
+        "summary": "Auto-approve templated regional promo assets when typography, logos, pricing corridors, and approved claim libraries match.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.90 }
+      },
+      "exceptionTriggers": [
+        { "code": "regulated_health_claim_copy", "condition": "Creative draft introduces unapproved clinical, therapeutic, or comparative performance claims", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true },
+        { "code": "brand_crisis_communication", "condition": "Asset addresses sensitive public incident or executive brand positioning", "escalationRole": "director_global_ecommerce", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-68",
+      "name": "CrossBorderListingSync",
+      "domain": "partner_channel_ops",
+      "description": "Multi-marketplace SKU catalog synchronization object aligning localized descriptions, pricing, stock counts, and regulatory badges across sites.",
+      "lifecycleStates": ["staged", "localized", "compliance_verified", "synced_live", "delisted"],
+      "ownerRoles": ["DW-22"],
+      "linkedObjects": ["OBJ-03", "OBJ-23", "OBJ-67", "OBJ-69"],
+      "externalSoRConnectors": ["PIM", "EcommercePlatform", "ERP"],
+      "eliminatedHumanGlue": "Eliminates merchandising teams manually pasting SKU prices and inventory counts into six overseas marketplace backends.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-68",
+        "summary": "Synchronize standard SKU descriptions, currency-adjusted prices, and live stock availability across authorized storefronts automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "maxMarginDropPct": 2.5 }
+      },
+      "exceptionTriggers": [
+        { "code": "marketplace_policy_suspension", "condition": "Target marketplace flags listing compliance violation threatening storefront health", "escalationRole": "director_global_ecommerce", "irreducibleHumanJudgment": true },
+        { "code": "fx_margin_floor_breach", "condition": "Sudden exchange-rate swing pushes localized listing price below minimum margin floor", "escalationRole": "chief_financial_officer", "irreducibleHumanJudgment": false }
+      ]
+    },
+    {
+      "id": "OBJ-69",
+      "name": "ComplianceCertificateExpiry",
+      "domain": "partner_channel_ops",
+      "description": "Proactive certificate lifecycle object tracking product safety marks, medical device registrations, export permits, and dealer licenses.",
+      "lifecycleStates": ["valid", "renewal_window_180d", "dossier_submitted", "renewed", "expired_blocked"],
+      "ownerRoles": ["DW-23"],
+      "linkedObjects": ["OBJ-13", "OBJ-14", "OBJ-23", "OBJ-29", "OBJ-48", "OBJ-68"],
+      "externalSoRConnectors": ["QMS", "PLM", "ERP", "DMS"],
+      "eliminatedHumanGlue": "Eliminates emergency shipment holds triggered when an overlooked registration certificate quietly expires.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-69",
+        "summary": "Track renewal countdowns, pre-assemble standard renewal packets at 180 days, and gate non-compliant shipments automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.98 }
+      },
+      "exceptionTriggers": [
+        { "code": "statutory_body_deficiency_notice", "condition": "Regulatory authority issues formal technical deficiency query requiring expert attestation", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true },
+        { "code": "imminent_expiry_shipment_risk", "condition": "Certificate within 30 days of expiry threatens active contracted deliveries", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-70",
+      "name": "PartnerPerformanceReview",
+      "domain": "partner_channel_ops",
+      "description": "Quarterly distributor and franchisee review object combining sell-through velocity, service satisfaction, compliance adherence, and rebate tiering.",
+      "lifecycleStates": ["data_compiled", "scored", "shared_with_partner", "action_plan_signed", "closed"],
+      "ownerRoles": ["DW-21", "DW-26"],
+      "linkedObjects": ["OBJ-05", "OBJ-21", "OBJ-56", "OBJ-72"],
+      "externalSoRConnectors": ["CloudDW", "DMS", "CRM"],
+      "eliminatedHumanGlue": "Eliminates channel managers spending two weeks before every quarterly business review manually gathering partner metrics.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-70",
+        "summary": "Compile verified quarterly scorecards and recommend standard tier progressions automatically within regional scope.",
+        "reversibleWrite": true,
+        "thresholds": { "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "partner_downgrade_or_exit", "condition": "Consecutive bottom-quartile scores trigger formal probation or contract non-renewal", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true },
+        { "code": "strategic_co_investment_grant", "condition": "Top-performing partner requests joint flagship showroom capital subsidy", "escalationRole": "chief_executive_officer", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-71",
+      "name": "TrainingCertificationRecord",
+      "domain": "partner_channel_ops",
+      "description": "Role-bound capability and product certification record verifying that showroom guides, installers, and partner reps hold current qualifications.",
+      "lifecycleStates": ["assigned", "in_training", "exam_passed", "certified", "recertification_due"],
+      "ownerRoles": ["DW-23", "DW-24"],
+      "linkedObjects": ["OBJ-62", "OBJ-65", "OBJ-66", "OBJ-69"],
+      "externalSoRConnectors": ["LMS", "HRIS", "DMS"],
+      "eliminatedHumanGlue": "Eliminates regional trainers manually chasing spreadsheets to verify which store reps completed new-product onboarding.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-71",
+        "summary": "Assign role-specific onboarding modules, record passing scores, and unlock dispatch or store permissions automatically.",
+        "reversibleWrite": true,
+        "thresholds": { "minConfidenceScore": 0.95 }
+      },
+      "exceptionTriggers": [
+        { "code": "uncertified_regulated_dispatch", "condition": "Attempt to assign clinical or high-voltage installation to technician with lapsed certification", "escalationRole": "vp_regulatory_compliance", "irreducibleHumanJudgment": false },
+        { "code": "repeated_certification_failure", "condition": "Partner store fails mandatory readiness certification twice prior to launch", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true }
+      ]
+    },
+    {
+      "id": "OBJ-72",
+      "name": "ChannelDisputeResolution",
+      "domain": "partner_channel_ops",
+      "description": "Structured mediation record resolving cross-territory lead overlap, rebate variance, or damaged freight claims between channel partners and HQ.",
+      "lifecycleStates": ["filed", "evidence_compiled", "policy_assessed", "settled_or_escalated", "closed"],
+      "ownerRoles": ["DW-21", "DW-18"],
+      "linkedObjects": ["OBJ-05", "OBJ-21", "OBJ-47", "OBJ-70"],
+      "externalSoRConnectors": ["DMS", "CRM", "ERP", "IM"],
+      "eliminatedHumanGlue": "Eliminates channel disputes festering in executive chat groups for weeks due to missing order timestamps and attribution logs.",
+      "hotlGreenLaneRule": {
+        "ruleId": "GL-72",
+        "summary": "Auto-compile objective ERP and attribution evidence and settle routine freight or minor rebate discrepancies under cap.",
+        "reversibleWrite": true,
+        "thresholds": { "maxAmountUsd": 5000, "requiresRegionMatch": true }
+      },
+      "exceptionTriggers": [
+        { "code": "cross_dealer_territory_arbitration", "condition": "Two flagship dealers dispute ownership of a high-value regional account", "escalationRole": "vp_channel_operations", "irreducibleHumanJudgment": true },
+        { "code": "partner_legal_claim", "condition": "Channel partner files formal breach-of-contract or franchise arbitration notice", "escalationRole": "general_legal_counsel", "irreducibleHumanJudgment": true }
+      ]
+    }
+  ]
+}
