@@ -66,9 +66,19 @@ node ./bin/nexusclaw-ontology.mjs simulate-hotl --scenario ecn-change
 # 5. Export valid Mermaid flowchart for any of the 9 enterprise domains
 node ./bin/nexusclaw-ontology.mjs export-mermaid --domain customer_lead
 
-# 6. Run full dual-runtime verification (Node.js 24 + Python 3.12 stdlib)
+# 6. Save a domain or the entire object graph as Graphviz DOT
+node ./bin/nexusclaw-ontology.mjs export-dot --domain customer_lead > customer.dot
+node ./bin/nexusclaw-ontology.mjs export-dot --domain all > ontology.dot
+
+# 7. Run full dual-runtime verification (Node.js 24 + Python 3.12 stdlib)
 npm run all
 ```
+
+`export-dot` emits business objects and their directed links, not role ownership.
+A domain includes labels for any external targets, but only links originating
+in that domain. Use `--domain all` for all 72 objects and 312 links.
+Graphviz is optional: if installed, `dot -Tsvg ontology.dot -o ontology.svg`
+renders the result.
 
 ### Programmatic Node.js ESM SDK Usage
 
@@ -139,7 +149,7 @@ nexusclaw-enterprise-ontology/
 │   ├── ontology-validator.mjs               # Zero-dep schema, graph & referential integrity validator
 │   └── hotl-runner.mjs                      # Deterministic HOTL state machine + SHA-256 lineage + node:sqlite
 ├── bin/
-│   └── nexusclaw-ontology.mjs               # Zero-dep CLI (validate, stats, inspect, simulate-hotl, export-mermaid)
+│   └── nexusclaw-ontology.mjs               # Zero-dep CLI (validate, stats, inspect, simulate-hotl, export-mermaid, export-dot)
 ├── python/
 │   ├── ontology_validator.py                # Independent Python 3 stdlib validator & HOTL evaluator
 │   └── test_ontology_validator.py           # 16 Python unittest verification cases

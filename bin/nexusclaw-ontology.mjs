@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { EXPECTED_DOMAINS, validateOntology } from "../src/ontology-validator.mjs";
-import { BUILTIN_SCENARIOS, exportDomainMermaid, loadOntology, runScenario } from "../src/hotl-runner.mjs";
+import { BUILTIN_SCENARIOS, exportDomainDot, exportDomainMermaid, loadOntology, runScenario } from "../src/hotl-runner.mjs";
 
 function parseArgs(argv) {
   const args = argv.slice(2);
@@ -37,6 +37,7 @@ Usage:
   nexusclaw-ontology inspect --template TPL-001 [--json]
   nexusclaw-ontology simulate-hotl --scenario <custom-home|medical-bi|ecn-change> [--json]
   nexusclaw-ontology export-mermaid --domain <domain_key>
+  nexusclaw-ontology export-dot --domain <domain_key|all>
 
 Available Domains:
   ${EXPECTED_DOMAINS.join(", ")}
@@ -211,11 +212,12 @@ function main() {
     }
   }
 
-  if (command === "export-mermaid") {
+  if (command === "export-mermaid" || command === "export-dot") {
     const domain = flags.domain || "customer_lead";
     try {
-      console.log(exportDomainMermaid(domain));
-      process.exit(0);
+      const render = command === "export-dot" ? exportDomainDot : exportDomainMermaid;
+      console.log(render(domain));
+      return;
     } catch (err) {
       console.error(`Error: ${err.message}`);
       process.exit(1);

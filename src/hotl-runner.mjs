@@ -771,3 +771,28 @@ export function exportDomainMermaid(domainName, schemaDir = DEFAULT_SCHEMA_DIR) 
 
   return lines.join("\n");
 }
+
+// Include cross-domain targets explicitly so domain slices have no unnamed nodes.
+export function exportDomainDot(domainName, schemaDir = DEFAULT_SCHEMA_DIR) {
+  if (domainName !== "all" && !EXPECTED_DOMAINS.includes(domainName)) {
+    throw new Error(`Unknown domain '${domainName}'. Available domains: ${EXPECTED_DOMAINS.join(", ")}, all`);
+  }
+  const { objects, objectById } = loadOntology(schemaDir);
+  const sources = domainName === "all" ? objects : objects.filter((obj) => obj.domain === domainName);
+  const ids = new Set(sources.map((obj) => obj.id));
+  const edges = [];
+  for (const obj of sources) {
+    for (const target of obj.linkedObjects) {
+      ids.add(target);
+      edges.push(`  ${JSON.stringify(obj.id)} -> ${JSON.stringify(target)};`);
+    }
+  }
+
+  const lines = ["digraph ontology {"];
+  for (const id of ids) {
+    const obj = objectById.get(id);
+    const label = `${id}: ${obj.name} (${obj.domain})`;
+    lines.push(`  ${JSON.stringify(id)} [label=${JSON.stringify(label)}];`);
+  }
+  return [...lines, ...edges, "}"].join("\n");
+}
