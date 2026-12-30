@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { EXPECTED_DOMAINS, EXPECTED_VERTICALS, loadOntologySchemas, validateOntology } from "../src/ontology-validator.mjs";
 import {
   evaluateTransition,
+  exportDomainDot,
   exportDomainMermaid,
   loadOntology,
   runScenario,
@@ -493,5 +494,39 @@ test("38. Strict Red-Team Hygiene, Prose-Before-Table, and Honest Boundary gate 
     assert.ok(firstProseIdx >= 0 && firstTableIdx > firstProseIdx, `${mdRel} must have prose paragraph before first table`);
     assert.ok(md.includes("Dify") && md.includes("Coze") && md.includes("n8n"), `${mdRel} must explicitly include Dify/Coze/n8n small-team boundary`);
     assert.ok(md.includes("25"), `${mdRel} must explicitly mention the <25 staff boundary`);
+  }
+});
+
+test("39. DOT declares every endpoint and exports only the selected objects' outgoing links", () => {
+  const { objects } = loadOntology();
+  for (const domain of [...EXPECTED_DOMAINS, "all"]) {
+    const sources = objects.filter((obj) => domain === "all" || obj.domain === domain);
+    const expected = sources.flatMap((obj) => obj.linkedObjects.map((id) => [obj.id, id]));
+    const lines = exportDomainDot(domain).split("\n");
+    assert.equal(lines.shift(), "digraph ontology {");
+    assert.equal(lines.pop(), "}");
+    const nodes = [];
+    const edges = [];
+    for (const line of lines) {
+      const edge = line.match(/^  "(OBJ-\d+)" -> "(OBJ-\d+)";$/);
+      if (edge) {
+        edges.push(edge.slice(1));
+      } else {
+        const node = line.match(/^  "(OBJ-\d+)" \[label="(?:[^"\\]|\\.)+"\];$/);
+        assert.ok(node, line);
+        nodes.push(node[1]);
+      }
+    }
+    const ids = new Set([...sources.map((obj) => obj.id), ...expected.flat()]);
+    assert.deepEqual(nodes.sort(), [...ids].sort(), domain);
+    assert.deepEqual(edges.sort(), expected.sort(), domain);
+  }
+  assert.throws(() => exportDomainDot("unknown"), /Unknown domain/);
+});
+
+test("40. export-dot CLI prints the complete domain or all-object graph", () => {
+  for (const domain of ["customer_lead", "all"]) {
+    const dot = execFileSync(process.execPath, [CLI_PATH, "export-dot", "--domain", domain], { encoding: "utf8" });
+    assert.equal(dot.trimEnd(), exportDomainDot(domain));
   }
 });
