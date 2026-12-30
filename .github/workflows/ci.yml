@@ -1,0 +1,45 @@
+name: Enterprise Ontology Dual-Runtime CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-ontology:
+    name: Node 24 + Python 3.12 Parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Node.js 24 ontology validation, HOTL demos, and test suite
+        run: npm run all
+
+      - name: Run Python 3.12 stdlib unittest suite
+        run: python3 -m unittest discover -s python -v
+
+      - name: Verify CLI Mermaid export and Python JSON validator parity
+        run: |
+          node ./bin/nexusclaw-ontology.mjs export-mermaid --domain customer_lead >/dev/null
+          python3 python/ontology_validator.py --json >/dev/null

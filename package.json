@@ -1,0 +1,43 @@
+{
+  "name": "@nexusclaw/enterprise-ontology",
+  "version": "1.0.0",
+  "description": "NexusClaw Accessible Enterprise Ontology Specification (72 Business Objects x 26 Role-Bound Digital Workforce Contracts x 161 Industry Workflow Templates) and Zero-Dependency HOTL State-Machine CLI/SDK (Node.js 24 + Python 3 stdlib).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "author": "NexusClaw Architecture & Organizational Systems Engineering Team",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "nexusclaw-ontology": "./bin/nexusclaw-ontology.mjs"
+  },
+  "exports": {
+    ".": "./src/hotl-runner.mjs",
+    "./validator": "./src/ontology-validator.mjs"
+  },
+  "scripts": {
+    "validate": "node ./bin/nexusclaw-ontology.mjs validate",
+    "stats": "node ./bin/nexusclaw-ontology.mjs stats",
+    "demo": "node ./bin/nexusclaw-ontology.mjs simulate-hotl --scenario custom-home && node ./bin/nexusclaw-ontology.mjs simulate-hotl --scenario medical-bi && node ./bin/nexusclaw-ontology.mjs simulate-hotl --scenario ecn-change",
+    "test": "node --test test/ontology-engine.test.mjs",
+    "test:py": "python3 -m unittest discover -s python -v",
+    "all": "npm run validate && npm run demo && npm test && npm run test:py"
+  },
+  "keywords": [
+    "enterprise-ontology",
+    "system-of-action",
+    "ai-native-organization",
+    "hotl",
+    "digital-workforce",
+    "business-objects",
+    "json-schema",
+    "workflow-orchestration",
+    "enterprise-ai",
+    "nexusclaw"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NexusClawHQ/nexusclaw-enterprise-ontology.git"
+  },
+  "homepage": "https://nexusclawhq.github.io/ontology/"
+}

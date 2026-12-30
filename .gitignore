@@ -1,0 +1,18 @@
+# Node.js & runtime artifacts
+node_modules/
+npm-debug.log*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS & editor clutter
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
